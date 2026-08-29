@@ -158,9 +158,11 @@ separate dispatch skill. The full playbook lives in
 
 ## Scripts
 
-- `scripts/deploy-key.sh` — secure read-only access to private config repos
-  (per-repo ed25519 deploy key; private key pushed 0600 over SSH; prints the
-  public key for registration). Never stores key material in the repo.
+- `scripts/deploy-key.sh` — secure read-only access to private config repos.
+  One ed25519 deploy key PER repo (GitHub scopes a deploy key to a single
+  repo — run it once per private repo with a distinct key-name); private key
+  pushed 0600 over SSH; prints the public key for registration. Never stores
+  key material in the repo.
 - `scripts/verify-remote.sh` — post-deploy health check over SSH (binaries,
   herdr/moshi reachable; pass `--home <path>` to also assert config ownership
   and print config file hashes for comparison).

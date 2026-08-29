@@ -4,8 +4,13 @@
 #
 # Generates a fresh ed25519 keypair LOCALLY, pushes the PRIVATE key to the
 # target's ~/.ssh (0600) over SSH, and prints the PUBLIC key for one-time
-# registration as a read-only deploy key on each repo (e.g. GitHub UI). No key
+# registration as a read-only deploy key on ONE repo (e.g. GitHub UI). No key
 # material ever lands in this skill's repo or a committed file.
+#
+# A deploy key is scoped to a SINGLE repository — GitHub (and most hosts)
+# forbid reusing one key across repos. If the host must clone several private
+# repos (e.g. omp-config AND omp-data), run this script once per repo with a
+# distinct <key-name>, and register each printed public key on its own repo.
 #
 # Usage:
 #   scripts/deploy-key.sh <user@host> <key-name> [repo-host]
@@ -16,7 +21,7 @@
 #   Host block, so re-runs are idempotent (no duplicate Host blocks).
 #
 # Then, on the repo host, add the printed public key as a read-only deploy
-# key to every private repo the host must clone.
+# key to the ONE repo this key is for.
 set -euo pipefail
 
 HOST="${1:?usage: deploy-key.sh <user@host> <key-name> [repo-host]}"
@@ -52,5 +57,7 @@ EOF
 chmod 600 ~/.ssh/config"
 
 echo "[deploy-key] done. Register this PUBLIC key as a read-only deploy key"
-echo "           on every private config repo the host must access (on $REPO_HOST):"
+echo "           on exactly ONE repo (on $REPO_HOST); a deploy key is scoped"
+echo "           to a single repo, so run deploy-key.sh again per additional"
+echo "           private repo the host must clone."
 cat "$PUB"

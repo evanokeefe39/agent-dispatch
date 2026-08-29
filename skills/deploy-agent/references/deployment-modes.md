@@ -35,7 +35,10 @@ clones/pulls it and applies it.
   pushed first (deploy lags the dev machine until `agent-backup sync` runs).
 - **Access**: `scripts/deploy-key.sh` sets up a read-only ed25519 deploy key
   per repo (private key pushed 0600 over SSH; public key registered read-only
-  in GitHub). No key material in committed files.
+  in GitHub). No key material in committed files. Note: a deploy key is scoped
+  to a single repo — GitHub forbids reusing one key across repos — so run
+  `deploy-key.sh` once per private repo (distinct `<key-name>` each time) and
+  route each clone to its key (e.g. `GIT_SSH_COMMAND="ssh -i <key> …"`).
 
 ## local-copy mode — stream from the local machine
 

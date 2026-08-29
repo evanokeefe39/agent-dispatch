@@ -31,6 +31,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ownership (F2).
 - `deploy-key.sh`: repo host configurable (default `github.com`); ssh
   config append guarded on the Host block, so re-runs are idempotent (F9).
+  Guidance corrected: a deploy key is scoped to a SINGLE repo (GitHub
+  forbids reusing one key across repos), so run it once per private repo
+  with a distinct key-name — matching text updated in `SKILL.md`,
+  `deploy-key.sh`, and `deployment-modes.md`.
 - Added `references/reliability.md`: herdr as a systemd user unit +
   `loginctl enable-linger`, tmux fallback, and the process-resume path
   (F1); provisioning posture (deploy user, firewall, SSH hardening) noted
