@@ -17,6 +17,9 @@ boring, professional git workflow.
   `fix(deploy-agent): verify remote agent is reachable`,
   `docs: add motivation`. Allowed types: `feat`, `fix`, `docs`, `chore`,
   `refactor`, `test`, `build`. Summary ≤ 50 chars, imperative, no period.
+- **Label your PRs.** `.github/release.yml` categorizes release notes by PR
+  label — add one of: `enhancement`/`feature`, `bug`, `docs`,
+  `chore`/`refactor`. An unlabeled PR falls into "Other changes".
 
 ## What's in scope vs not
 

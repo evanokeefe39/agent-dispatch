@@ -14,7 +14,8 @@ tasks/
 # --- Secrets ---
 .secrets/
 *.pem
-.env
+.env*
+!.env.example
 
 # --- Terraform ---
 *.tfstate

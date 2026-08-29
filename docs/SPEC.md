@@ -1,200 +1,208 @@
 # agent-dispatch — Product Specification
 
-This is the executable specification for the `agent-dispatch` skills
-marketplace. It defines who the skills serve, what they must deliver, and how
-each deliverable is validated. It is the source of truth that reviews,
-issues, and implementation plans hang off.
+Executable specification for the `agent-dispatch` skills marketplace. Defines
+who the skills serve, what they must deliver, and how each is validated. Source
+of truth for reviews, issues, and implementation plans.
 
-## 1. Personas (user types)
+## 1. Personas
 
-**P1 — The Solo Operator (primary).** Runs AI coding agents (OMP, Pi) on a
-laptop, wants them available on an always-on VPS, controlled from the laptop
-and phone. Security-aware: refuses to expose a desktop to the internet.
-Cost- and complexity-conscious: wants the simplest thing that works and does
-not want to reinvent tooling.
+**P1 — Solo Operator (primary).** Runs AI coding agents (OMP, Pi) on a laptop,
+wants them on an always-on VPS controlled from laptop and phone. Security-aware:
+refuses to expose a desktop. Cost- and complexity-conscious; does not want to
+reinvent tooling.
 
-**P2 — The Multi-Harness Power User.** Runs several harnesses (OMP, Pi,
-Claude Code, Hermes, OpenClaw) and expects the same workflow to work for
-whichever one is chosen, driven by each harness's own docs rather than
-hardcoded assumptions.
+**P2 — Multi-Harness Power User.** Runs several harnesses (OMP, Pi, Claude
+Code, Hermes, OpenClaw) and expects the same workflow for whichever is chosen,
+driven by each harness's own docs.
 
-**P3 — The Mobile-First Operator.** Reaches agents mostly from a phone via
-Moshi. Wants push notifications, Easy Pair QR, and minimal desktop involvement.
+**P3 — Mobile-First Operator.** Reaches agents mostly from a phone via Moshi.
+Needs push notifications and Easy Pair QR, minimal desktop involvement.
 
-**P4 — The DevOps-Leaning User.** Wants Infrastructure-as-Code (Terraform),
-CI/CD, reproducibility, and clean teardown. Prefers versioned, reviewable
-infra over ad hoc scripts.
+**P4 — DevOps-Leaning User.** Wants Infrastructure-as-Code (Terraform), CI/CD,
+reproducibility, clean teardown.
 
-**P5 — The Budget-Conscious User.** Wants the cheapest always-on option and
-explicit cost signals. Considers local mode when it is safe to do so.
+**P5 — Budget-Conscious User.** Wants the cheapest always-on option and explicit
+cost signals; considers local mode only when safe.
 
-**P6 — The New Owner / Inheritor.** Picks up a pre-configured box or repo and
-needs to understand what is deployed, why, and how to reproduce or change it
-without guessing.
+**P6 — New Owner / Inheritor.** Picks up a pre-configured box or repo and needs
+to understand, reproduce, or change it without guessing.
 
 ## 2. Epics
 
-- **E1 — Opinionated stack guidance.** Recommend a herdr + moshi + agent-backup
-  stack and help the user decide local vs remote mode (remote-first, matching
-  the security posture). Never hardcode harness specifics.
-- **E2 — Agent discovery & selection.** Discover agents installed on a machine
-  and let the user choose which to deploy.
-- **E3 — Provisioning.** Stand up the remote host (Hetzner, or the user's
-  preferred provider) with the stack — herdr as a managed service, moshi-hook,
-  agent runtime, firewall/security — via ad hoc playbook OR Terraform/CI, per
-  the user's tooling preference.
-- **E4 — Config & data restore.** Restore an agent's config and memories into
-  the box from the private agent-backup repos (secure deploy key), so the
-  remote agent matches the dev machine.
-- **E5 — Remote control & dispatch.** The agent is reachable from a laptop
-  (SSH) and a phone (Moshi → Mosh → herdr), and tasks can be dispatched to it
-  (herdr-native interactive; headless CLI for programmatic).
-- **E6 — Reliability & fallback.** herdr runs as a managed service that
-  survives reboot (systemd + linger), tmux is the fallback, and setup is
-  idempotent. A mid-task agent's continuity after reboot is handled explicitly.
-- **E7 — Marketplace packaging & professional repo.** The skill is portable,
-  marketplace-installable, documented, versioned, and the repo follows
-  professional conventions (linear history, PRs, templates, docs).
+- **E1 — Opinionated stack guidance.** Recommend herdr + moshi + agent-backup;
+  help the user decide local vs remote mode (remote-first). Never hardcode
+  harness specifics.
+- **E2 — Agent discovery & selection.** Discover installed agents; let the user
+  choose which to deploy; handle no-source and none-found cases.
+- **E3 — Provisioning.** Stand up the remote host with the stack (herdr as a
+  managed service, moshi-hook, agent runtime, non-root deploy user, firewall)
+  via ad hoc playbook OR Terraform, per the user's preference. Approval-gated.
+- **E4 — Config & data restore.** Restore agent config + memories into the box
+  from the private agent-backup repos (secure deploy key). Approval-gated;
+  idempotent.
+- **E5 — Remote control & dispatch.** Agent reachable from laptop (SSH) and
+  phone (Moshi → Mosh → herdr); tasks dispatched via herdr-native (interactive)
+  or headless CLI (programmatic), without consuming the local session.
+- **E6 — Reliability & fallback.** herdr runs as a managed service (systemd +
+  linger) surviving reboot; tmux fallback; process-continuity handled
+  explicitly; setup idempotent.
+- **E7 — Marketplace packaging & professional repo.** Portable, installable,
+  documented, versioned; professional conventions.
 
 ## 3. User stories + acceptance criteria
 
 ### E1 — Opinionated stack guidance
 
-**US-E1.1** As P1/P5, I want the skill to recommend an opinionated stack
-(herdr + moshi + agent-backup) so I do not have to piece tools together.
+**US-E1.1** As P1/P5, I want an opinionated stack (herdr + moshi + agent-backup)
+so I do not piece tools together.
+**AC:** GIVEN any deploy request, WHEN the skill starts, THEN it names the stack
+(herdr, moshi/moshi-hook, agent-backup) with a one-line rationale for each
+(cost/security/remote-control), and elicits the local-vs-remote decision rather
+than assuming it.
 
-**AC:** Given any deploy request, WHEN the skill starts, THEN it names the
-stack (herdr, moshi/moshi-hook, agent-backup) and the remote-first posture.
+**US-E1.2** As P1, I want remote mode so my desktop is never exposed.
+**AC:** GIVEN the infra interview, WHEN I say I will not expose a desktop, THEN
+the skill recommends remote mode and the interview does not default to local
+mode. WHEN local mode is offered, THEN it is framed as a de-scoped fallback
+with the exposure caveat.
 
-**US-E1.2** As P1, I want to choose remote mode so my desktop is never exposed.
-
-**AC:** GIVEN the infra interview, WHEN I say I will not expose my desktop,
-THEN the skill recommends remote mode (agent on a VPS; laptop + phone connect
-out) and does not propose exposing the local machine.
-
-**US-E1.3** As P2, I want the skill to not hardcode any harness's requirements.
-
-**AC:** GIVEN any harness (OMP, Pi, Claude Code, Hermes, OpenClaw), WHEN the
-skill proceeds, THEN it validates remote-deployability from that harness's
-docs rather than assuming a fixed layout.
+**US-E1.3** As P2, I want the skill to not hardcode harness specifics.
+**AC:** GIVEN any harness, WHEN the skill proceeds, THEN it validates
+remote-deployability from that harness's docs rather than assuming a layout.
 
 ### E2 — Agent discovery & selection
 
-**US-E2.1** As any persona, I want `/deploy-agent` to discover installed
-agents so I can pick which to deploy.
+**US-E2.1** As any persona, I want `/deploy-agent` to discover installed agents.
+**AC:** GIVEN a machine with known harness homes (the standard set: OMP
+`~/.omp`, Pi `~/.pi`, Claude Code `~/.claude`, Codex `~/.codex`, Hermes
+`~/.hermes`, OpenClaw `~/.openclaw`), WHEN the skill scans, THEN it reports each
+installed agent and asks which to deploy.
 
-**AC:** GIVEN a machine with known harness homes, WHEN the skill runs
-discovery, THEN it reports which agents are installed (by scanning the standard
-homes), whether each has a git backup source, and asks which to deploy.
+**US-E2.2** As P1, I want honest discovery of agents I cannot deploy.
+**AC:** GIVEN an agent with no git backup source, or zero agents found, or a
+non-standard home, WHEN discovery runs, THEN it reports the situation plainly
+(e.g. "no git source — deploy from local copy or back up first") and proposes
+a path instead of silently proceeding or failing.
 
 ### E3 — Provisioning
 
-**US-E3.1** As P1/P4, I want to provision a remote host with the stack via my
-chosen tooling (ad hoc scripts OR Terraform).
+**US-E3.1** As P1/P4, I want to provision the remote host via my chosen tooling
+(ad hoc scripts OR Terraform).
+**AC:** GIVEN my tooling preference, WHEN the skill provisions, THEN it follows
+that preference, and: (a) a mutating step run without approval stops at a
+written plan and changes nothing (dry-run); (b) re-running a completed step
+yields a clean/empty diff (idempotent); (c) it reports the target address,
+access method, and a cost note for paid infra. Terraform mode MUST point at the
+`hetzner-ohmypi` repo path when chosen.
 
-**AC:** GIVEN my tooling preference, WHEN the skill provisions, THEN it
-follows that preference (not its own), installs herdr, moshi-hook, the agent
-runtime, and the firewall/security posture, and reports the target's address
-and access method.
-
-**US-E3.2** As P1, I want herdr to run as a managed service so the box stays
-reachable after reboot.
-
+**US-E3.2** As P1, I want herdr to run as a managed service that survives reboot.
 **AC:** GIVEN a provisioned host, WHEN I verify, THEN herdr runs under systemd
-with `enable-linger` for the deploy user and survives a reboot.
+with `enable-linger` for the deploy user and a reboot drill confirms sessions
+reappear.
+
+**US-E3.3** As P1, I want a non-root deploy user and a locked-down firewall.
+**AC:** GIVEN a provisioned host, WHEN I verify, THEN (a) the agent runs as a
+non-root deploy user created by provisioning; (b) the firewall shows only the
+required ports (SSH 22/tcp, Mosh UDP range) with `PermitRootLogin no` and
+password auth disabled.
 
 ### E4 — Config & data restore
 
-**US-E4.1** As P1/P2, I want my agent's config and memories restored into the
-box so the remote agent matches my dev machine.
-
+**US-E4.1** As P1/P2, I want config + memories restored into the box.
 **AC:** GIVEN a chosen agent with an agent-backup source, WHEN the skill
-restores, THEN config and memories land in the right home as the non-root
-deploy user, using a secure deploy key, with no secrets in committed files.
+restores, THEN config and memories land in the right home as the deploy user
+via a secure deploy key; (a) a restore that would overwrite existing config
+requires explicit approval before writing; (b) re-running an applied restore
+yields no data loss and a clean diff; (c) no secrets (auth.json, API keys) are
+transported — they are provisioned on the box.
 
 ### E5 — Remote control & dispatch
 
-**US-E5.1** As P1/P3, I want to reach the agent from my laptop and phone.
-
+**US-E5.1** As P1/P3, I want to reach the agent from laptop and phone.
 **AC:** GIVEN a deployed agent, WHEN I connect, THEN it is reachable via SSH
-(laptop) and via Moshi → Mosh → herdr (phone), with moshi-hook pushing events.
+(laptop) and via Moshi → Mosh → herdr (phone), with moshi-hook pushing events
+and Easy Pair QR available.
 
-**US-E5.2** As P1, I want to dispatch a task to the remote agent without
-consuming my local session.
-
-**AC:** GIVEN a local agent session, WHEN I dispatch, THEN the local session
-remains the orchestrator, the task runs on the remote in the correct working
-directory (workspace prepared), and the result returns to the local session.
+**US-E5.2** As P1, I want to dispatch without consuming my local session.
+**AC (observable):** GIVEN a local agent session, WHEN I dispatch a task to the
+remote, THEN (a) the dispatched command is observable in the remote session or
+process list; (b) the remote runs in the prepared working directory (cwd
+assertion matches the prepared workspace); (c) the returned output is displayed
+verbatim in the local session; (d) the local session remains interactive
+afterward. Dispatch follows the herdr-native path (`herdr --remote` +
+`agent prompt`) for interactive tasks and the headless CLI (`omp --print` /
+`--mode=rpc`) for programmatic tasks.
 
 ### E6 — Reliability & fallback
 
-**US-E6.1** As P1, I want a tmux fallback so the box still works if herdr
-fails.
-
+**US-E6.1** As P1, I want a tmux fallback.
 **AC:** GIVEN herdr is unavailable, WHEN I connect, THEN the same sessions are
-reachable via tmux (herdr-first, tmux as the safety net).
+reachable via tmux, and the playbook states the fallback.
 
-**US-E6.2** As P1, I want to know that a mid-task agent does not silently die
-on reboot.
-
-**AC:** GIVEN the box reboots, WHEN herdr restarts, THEN the playbook states
-that herdr restores session layout, not running processes, and gives the
-resume path (e.g. `omp -r` / supervisor).
+**US-E6.2** As P1, I want to know a mid-task agent does not silently die on
+reboot.
+**AC (enumerable):** GIVEN the box reboots, WHEN herdr restarts, THEN the
+playbook contains a resume section naming the resume path (e.g. `omp -r` /
+supervisor), and a reboot drill confirms sessions reappear and a resumed agent
+can continue a mid-task job.
 
 ### E7 — Marketplace packaging & professional repo
 
-**US-E7.1** As P6, I want the skill installable and the repo self-documenting.
-
-**AC:** GIVEN the repo, WHEN I install via the marketplace, THEN the manifests
-are valid and version-consistent, and README/docs explain motivation, the
-stack, and negative space.
+**US-E7.1** As P6, I want the repo self-documenting and the skill installable.
+**AC:** GIVEN the repo, WHEN I install via the marketplace, THEN all three
+`marketplace.json` copies parse, carry identical plugin lists, and their
+`version` equals `pyproject.toml`'s; README explains what/why/install/usage/
+layout and links `docs/`; the single skill is `deploy-agent` (dispatch folded
+in).
 
 ## 4. Test & validation strategy
 
-These skills are guidance-first (Markdown + shell), so validation targets what
-is deterministic and what an invoking agent can check:
-
-### Deterministic (automated, must pass in CI)
-- **Shell scripts** (`skills/*/scripts/*.sh`): pass `shellcheck` and `bash -n`.
-- **Terraform** (`hetzner-ohmypi/`): pass `terraform fmt -check` and
-  `terraform validate`.
-- **Manifests**: all three `marketplace.json` copies parse as JSON and carry
-  identical plugin lists + a version matching `pyproject.toml` (CI equality
-  check).
-- **SKILL.md frontmatter**: parses (name/license/version/description present).
-- **Reference integrity**: every path referenced by a SKILL.md `## References`
-  table exists in the repo (link check).
+### Deterministic (automated, must pass in CI — `.github/workflows/ci.yml`)
+- **Shell scripts** (`skills/*/scripts/*.sh`): `shellcheck` + `bash -n`.
+- **Terraform** (`hetzner-ohmypi/`): `terraform fmt -check` + `terraform
+  validate`.
+- **Manifests**: the three `marketplace.json` copies parse and carry identical
+  plugin lists + a version matching `pyproject.toml` (CI equality check).
+- **SKILL.md frontmatter**: parses (name/license/version/description).
+- **Reference integrity**: every path in each SKILL.md `## References` table
+  exists (link check).
+- **Packaging**: wheel builds and excludes `tests/` (no phantom package).
+- `pytest` passes (`tests/` exists with a smoke test).
 
 ### Behavioral (checked by the invoking agent following the playbook)
-- **Dry-run / plan mode**: provisioning and restore offer a plan/impact step
-  with no side effects before execution.
-- **Approval gate**: anything that overwrites or deletes on a target requires
-  explicit approval; fresh-host additive deploys are the safe exception.
-- **Idempotency**: re-running a completed step yields a no-op or a clean diff.
-- **Acceptance criteria above** are the checklist the invoking agent runs
-  against after each step (e.g. verify-remote.sh for reachability).
+- **Dry-run / plan mode**: mutating steps produce a written plan with no side
+  effects before execution.
+- **Approval gate**: overwrite/delete requires explicit approval; fresh-host
+  additive deploys are the safe exception.
+- **Idempotency**: re-running a completed step yields a clean/empty diff.
+- **Acceptance criteria** are the checklist the invoking agent runs after each
+  step (e.g. `verify-remote.sh` for reachability).
 
-### Definition of done (repo-wide)
+### Definition of done
 - All deterministic checks pass in CI.
-- Every story's acceptance criteria are enumerable and checkable.
+- Every AC is enumerable/checkable.
 - No secrets in committed files; `.gitignore` covers `tasks/`, `.secrets/`,
-  tfstate, and local env files.
-- Linear git history (squash-merge), conventional commits, PR + issue +
-  release templates present.
+  `.env*`, tfstate.
+- Linear git history (squash-merge), conventional commits, PR + issue + release
+  templates present.
 
 ## 5. Negative space
-
-- The skills do **not** implement or vendor any agent harness (OMP, Pi, etc.);
-  they guide the invoking agent to research and use each harness's own tooling.
-- The skills do **not** expose a local desktop to the internet; local mode is a
-  de-scoped fallback.
+- The skills do **not** implement or vendor any agent harness; they guide the
+  invoking agent to use each harness's own tooling.
+- The skills do **not** expose a local desktop; local mode is a de-scoped
+  fallback.
 - The marketplace does **not** own the Terraform infra; `hetzner-ohmypi/` is a
-  separate repo that the playbook may reference for remote-mode provisioning.
-- Out of scope: DNS/TLS, multi-tenant servers, monitoring beyond the verify
-  checks, and any agent-to-agent protocol server (A2A/MCP servers are optional,
-  not required).
+  separate repo the playbook references for remote-mode provisioning.
+- Out of scope: DNS/TLS, multi-tenant servers, monitoring beyond verify checks,
+  an A2A/MCP server (optional, not required), provider lock-in guarantees,
+  secret-management services, and cost enforcement/budgeting beyond a cost
+  note.
 
-## 6. Open questions
-- Whether `dispatch` remains a standalone skill or is folded into
-  `deploy-agent` (per the thin-skills direction). Pending review decision.
-- Whether the marketplace repo stays public (anonymous clone) vs private.
+## 6. Decisions & open questions
+- **Decision:** `dispatch` is folded into `deploy-agent` (thin-skills
+  direction). The marketplace ships one skill; dispatch guidance lives in
+  `deploy-agent` references.
+- **Decision:** remote-first; local mode de-scoped fallback.
+- Open: provider flexibility (Hetzner only today), moshi push delivery
+  mechanism, target OS/distro (systemd implied — Ubuntu 24.04 assumed), and the
+  supported shell/Python baseline. These do not block v0.1.

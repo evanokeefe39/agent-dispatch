@@ -12,6 +12,9 @@ harness itself is running.
    `curl -fsSL https://herdr.dev/install.sh | sh` then `herdr`. Open a session
    for the agent so it runs inside herdr (its status sidebar shows the agent
    panes). Persist across reconnects (herdr/tmux survive SSH drops).
+   For boot survival (systemd user unit + `loginctl enable-linger`, tmux
+   fallback, and the process-resume path — herdr restores session layout,
+   not running processes), follow `references/reliability.md`.
 2. **moshi-hook** — install and pair:
    - `curl -fsSL https://getmoshi.app/install.sh | sh`
    - `moshi-hook pair` → shows an **Easy Pair QR** the user scans with the

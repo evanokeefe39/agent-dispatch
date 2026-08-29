@@ -1,8 +1,24 @@
 # Deployment modes — getting config and data onto the host
 
-Once the target and the harness are validated, transport the agent's
-transportable config/data to the box. Two modes; they can be mixed per
-config-vs-memory bucket.
+Once the target and the harness are validated, provision the box (below),
+then transport the agent's transportable config/data to it. Two transport
+modes; they can be mixed per config-vs-memory bucket.
+
+## Provisioning (how the box itself comes to exist)
+
+- **Terraform / IaC**: this mode points at the separate repo
+  `~/repos/hetzner-ohmypi` — hcloud provisioning + a cloud-init stack
+  (creates the non-root deploy user, installs runtimes, hardens SSH, opens
+  the firewall). When the user picks IaC, work there; the skills repo ships
+  no Terraform. If that repo doesn't exist at that path, ask the user for
+  its location rather than inventing a stack.
+- **Ad hoc scripts**: provision manually per `references/reliability.md`
+  §4 — non-root deploy user (`adduser --disabled-password <deploy-user>` +
+  its SSH key), firewall allowing only 22/tcp + Mosh UDP 60000–61000,
+  `PermitRootLogin no`, `PasswordAuthentication no`.
+
+After provisioning, transport the agent's config/data with one of the two
+transport modes below.
 
 ## git mode — pull from a private backup repo
 

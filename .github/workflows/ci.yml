@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell syntax check (bash -n) + shellcheck on skill scripts
+        run: |
+          fail=0
+          for f in skills/*/scripts/*.sh; do
+            echo "== bash -n $f"
+            bash -n "$f" || fail=1
+            if command -v shellcheck >/dev/null 2>&1; then
+              shellcheck "$f" || fail=1
+            fi
+          done
+          exit $fail
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Manifest equality / version / SKILL.md reference checks
+        run: python -m pytest
+

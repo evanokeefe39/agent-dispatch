@@ -23,15 +23,17 @@ hourly). Zero is fine — see local mode below.
 
 "Do you already have somewhere to run this, or should we provision it?"
 
-- **Just this machine (local mode)** — no provisioning at all: wire herdr +
-  moshi on the laptop/desktop and reach the agent from Moshi (mobile over Mosh,
-  or Moshi Desktop). Free and trivial; the tradeoff is the machine must be on
-  and reachable.
-- **Existing host** — Hetzner / AWS / Azure / GCP / a spare VPS or box.
-  → We target that box: need its address, SSH access, and OS details.
-- **Provision fresh** — we create one. Which provider (if any) do they prefer,
-  and does it fit their budget? If they don't care, recommend the simplest
-  path that fits.
+- **Existing host** (the default path) — Hetzner / AWS / Azure / GCP / a
+  spare VPS or box. → We target that box: need its address, SSH access, and
+  OS details. **Provision fresh** if they have none: which provider (if any)
+  do they prefer, and does it fit their budget? If they don't care, recommend
+  the simplest path that fits.
+- **Just this machine (local mode)** — a de-scoped fallback, not the lead:
+  no provisioning; wire herdr + moshi on the laptop/desktop and reach the
+  agent from Moshi. Only pick this if the user explicitly wants it and
+  accepts the caveat: the machine must stay on and be exposed as a
+  connection target, which is hostile to the usual security posture (don't
+  expose a desktop over the internet). Prefer moving them to remote mode.
 
 ## 4. Networking and access
 
@@ -48,10 +50,10 @@ hourly). Zero is fine — see local mode below.
 "How do you want the infra managed?" This is a real choice, not a default:
 
 - **Terraform / Infrastructure-as-Code** — reproducible, destroyable, reviewed
-  in git. Good when they want a clean teardown and versioned infra.
+  in git. Good when they want a clean teardown and versioned infra. Points at
+  the separate `~/repos/hetzner-ohmypi` repo (hcloud + cloud-init).
 - **Ad hoc shell scripts** — quicker, less ceremony, no state/toolchain.
   Good for a one-off box or when they don't want IaC overhead.
-- **Local mode** — nothing to manage; just wire herdr + moshi on this machine.
 - Offer the tradeoff; let them choose. Do not impose one.
 
 ## 6. Additional info the answers unlock

@@ -2,9 +2,9 @@
 
 A skills marketplace for running AI coding agents on a remote host: **deploy**
 them to a VPS controlled via Herdr and Moshi, and **dispatch** tasks to them
-from a local agent instance — so your agents live on an always-on box, reachable
-from your laptop or phone, without reinventing deployment tooling or hardcoding
-a harness.
+from a local agent instance (folded into `deploy-agent`) — so your agents live
+on an always-on box, reachable from your laptop or phone, without reinventing
+deployment tooling or hardcoding a harness.
 
 The skills are **guidance-first**: they nudge the invoking agent through a
 process (discover → validate from docs → interview the user → plan/approve →
@@ -23,8 +23,7 @@ Opinionated and remote-first:
 
 | Skill | What it does |
 |---|---|
-| `deploy-agent` | Guided deployment of one or more agents (OMP, Pi, Hermes, OpenClaw, Claude Code, ...) to a remote host. Discovers/resolves agents, validates remote-deployability from each harness's docs, interviews you about agents, budget, infra, networking, and tooling (Terraform vs scripts), then details and executes the steps. North-star: agent controlled via Herdr + Moshi. |
-| `dispatch` | Send a task to a remote agent from a local agent instance — into its herdr session or via its CLI over SSH — and report the result. |
+| `deploy-agent` | Guided deployment of one or more agents (OMP, Pi, Hermes, OpenClaw, Claude Code, ...) to a remote host, plus dispatching tasks to the deployed agent (dispatch is folded in). Discovers/resolves agents, validates remote-deployability from each harness's docs, interviews you about agents, budget, infra, networking, and tooling (Terraform vs scripts), then details and executes the steps. North-star: agent controlled via Herdr + Moshi. |
 
 ## Install
 
@@ -32,7 +31,6 @@ Opinionated and remote-first:
 # OMP / Claude Code
 /plugin marketplace add evanokeefe39/agent-dispatch
 /plugin install deploy-agent@agent-dispatch
-/plugin install dispatch@agent-dispatch
 ```
 
 Cursor: point the plugin loader at `.cursor-plugin/marketplace.json`.
@@ -42,7 +40,7 @@ Cursor: point the plugin loader at `.cursor-plugin/marketplace.json`.
 ```
 /deploy-agent            # discover agents on this machine, then guide setup
 /deploy-agent omp        # target one agent (or several)
-/dispatch "task…"        # send a task to the remote agent
+/deploy-agent --dispatch "task…"  # send a task to the deployed agent
 ```
 
 ## Layout
@@ -51,7 +49,6 @@ Cursor: point the plugin loader at `.cursor-plugin/marketplace.json`.
 agent-dispatch/
   skills/
     deploy-agent/        # SKILL.md + references/ + scripts/ (deploy-key, verify-remote)
-    dispatch/            # SKILL.md
   marketplace.json       # + .claude-plugin/ and .cursor-plugin/ copies
   pyproject.toml         # packaging; tests/ excluded from the wheel
   docs/                  # SPEC, motivation, negative space, delivery plan

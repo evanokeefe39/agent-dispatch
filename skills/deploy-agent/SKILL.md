@@ -5,15 +5,17 @@ version: 0.1.0
 description: >
   Guided deployment of AI coding agents (Oh My Pi, Pi, Hermes, OpenClaw, Claude
   Code, Codex, and others) to a remote host so they can be controlled via Herdr
-  and Moshi. Guidance-first: it never hardcodes harness-specific requirements.
+  and Moshi, and dispatching tasks to a deployed remote agent (dispatch is
+  folded into this skill). Guidance-first: it never hardcodes harness-specific
+  requirements.
   For the desired agent(s) it discovers/resolves them, validates
   remote-deployability from each harness's own docs, and interviews the user
   about their agents, budget, cloud infra, networking, and tooling preference
   (Terraform vs ad hoc shell scripts) before detailing and executing the steps.
-  Use when asked to deploy, replicate, provision-target, or set up an agent on
-  a server/VPS. Bare /deploy-agent discovers agents on this machine and asks
-  which to deploy; /deploy-agent <agent> targets one. Quality depends on how
-  well the invoking agent researches and implements — see references/.
+  Use when asked to deploy, replicate, provision-target, dispatch, or set up an
+  agent on a server/VPS. Bare /deploy-agent discovers agents on this machine
+  and asks which to deploy; /deploy-agent <agent> targets one. Quality depends
+  on how well the invoking agent researches and implements — see references/.
 ---
 
 # deploy-agent
@@ -103,12 +105,34 @@ the mechanical/security bits call the scripts in `scripts/`.
    to `references/<agent>.md` so the next deploy of that harness is fast.
    Re-validate against docs before trusting the cache.
 
+## Dispatch
+
+Sending a task to a deployed remote agent is folded into this skill — no
+separate dispatch skill. The full playbook lives in
+`references/dispatch.md`; the short version:
+
+- **Herdr-native** (both ends run herdr): `herdr --remote ssh://user@host`
+  attaches a thin local client to the remote herdr server, then
+  `herdr agent prompt <target>` / `herdr pane send-text` deliver the task
+  inside the remote session — visible on the phone via Mosh.
+- **Headless CLI over SSH** (programmatic/one-shot): run the remote agent
+  non-interactively, e.g. `ssh deploy@host 'cd ~/workspace/<repo> && omp
+  --print "task…"'` or `omp --mode=rpc` for structured output; verify the
+  harness's own flags from its docs.
+- The **local session stays the orchestrator**: it prepares the remote
+  workspace (repo present + correct cwd + revision), sends a self-contained
+  task as an opaque quoted payload, and receives the result. Never dispatch
+  into a missing repo — that's a silent no-op.
+
 ## Constraints / anti-patterns
 
 - **Never hardcode a harness's requirements into the skill.** Research each at
   deploy time. A reference cache is fine; an unvalidated assumption is not.
 - **Respect the user's tooling preference.** Don't impose Terraform on someone
   who wants scripts, or vice versa; offer the tradeoff and let them choose.
+- **Restore = agent-backup.** The deploy is built on the agent-backup pattern:
+  the config lives in a private backup repo, and restoring/re-syncing the box
+  is the same pipeline (see `references/deployment-modes.md`).
 - **Never write to a remote home without a plan + approval** for anything that
   overwrites or deletes. Fresh-host additive deploys are the safe exception.
 - **Never put secrets in committed files.** Deploy keys and API tokens are
@@ -128,6 +152,8 @@ the mechanical/security bits call the scripts in `scripts/`.
 | What to ask the user (agents/budget/infra/networking/tooling) | `references/infra-interview.md` |
 | Transport config to the host | `references/deployment-modes.md` |
 | Wire herdr + moshi control | `references/herdr-moshi-wiring.md` |
+| Keep it alive across reboots (systemd/linger/tmux/supervisor) | `references/reliability.md` |
+| Send a task to the deployed agent | `references/dispatch.md` |
 | A harness you've already deployed before | `references/<agent>.md` (cache) |
 
 ## Scripts
@@ -136,4 +162,5 @@ the mechanical/security bits call the scripts in `scripts/`.
   (per-repo ed25519 deploy key; private key pushed 0600 over SSH; prints the
   public key for registration). Never stores key material in the repo.
 - `scripts/verify-remote.sh` — post-deploy health check over SSH (binaries,
-  config placement, ownership, herdr/moshi reachable).
+  herdr/moshi reachable; pass `--home <path>` to also verify config
+  placement via hashes + ownership).

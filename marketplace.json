@@ -8,20 +8,19 @@
     {
       "name": "deploy-agent",
       "source": "./skills/deploy-agent",
-      "description": "Guided deployment of AI coding agents to a remote host, controlled via Herdr and Moshi. Discovers/resolves agents, validates remote-deployability from docs, interviews the user about agents/budget/infra/networking/tooling, then details and executes the steps. Never hardcodes harness specifics.",
+      "description": "Guided deployment of AI coding agents to a remote host, controlled via Herdr and Moshi, plus dispatching tasks to the deployed agent (dispatch is folded in). Discovers/resolves agents, validates remote-deployability from docs, interviews the user about agents/budget/infra/networking/tooling, then details and executes the steps. Never hardcodes harness specifics.",
       "version": "0.1.0",
       "license": "MIT",
       "repository": "https://github.com/evanokeefe39/agent-dispatch",
-      "keywords": ["deploy", "vps", "agent", "skills", "herdr", "moshi"]
-    },
-    {
-      "name": "dispatch",
-      "source": "./skills/dispatch",
-      "description": "Send a task to a remote coding agent from a local agent instance: resolves how to reach the remote agent (herdr session or its CLI over SSH), runs the task, and reports the result. Guidance-first.",
-      "version": "0.1.0",
-      "license": "MIT",
-      "repository": "https://github.com/evanokeefe39/agent-dispatch",
-      "keywords": ["dispatch", "remote", "agent", "skills", "delegate"]
+      "keywords": [
+        "deploy",
+        "vps",
+        "agent",
+        "skills",
+        "herdr",
+        "moshi",
+        "dispatch"
+      ]
     }
   ]
 }
