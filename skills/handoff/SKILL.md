@@ -18,12 +18,21 @@ has no memory of the source session, so you never claim continuity — you carry
 a summary and start a new session on the target that reads it. The files move
 over git; the context moves as `HANDOFF.md`.
 
-## The two directions
+## The two operations (git-remote-mediated — the box never pushes to the laptop)
 
-| Direction | Trigger | What happens |
+Everything syncs through the shared git remote (GitHub): the box can't reach
+the laptop, and the phone talks only to the server. So:
+
+| Operation | Trigger | What happens |
 |---|---|---|
-| **to-remote** | user leaves the desk, wants to continue on phone | laptop commits+pushes; box clones/pulls; new box session reads `HANDOFF.md`; phone reaches it via Moshi |
-| **to-local** | user wants the task back on the laptop (offline/local tools) | box commits+pushes; laptop pulls; new local session reads `HANDOFF.md` |
+| **`--push`** (laptop → box) | user leaves the desk, wants to continue on the phone | laptop commits + pushes to the git remote; box clones/pulls; a new box session reads `HANDOFF.md`; phone reaches it via Moshi |
+| **`--pull`** (box → laptop) | user wants the task back on the laptop (offline/local tools) | box commits + pushes to the git remote; laptop pulls; a new local session reads `HANDOFF.md` |
+
+Topology: 1 laptop + 1 server + 1 phone. The laptop runs herdr (local + remote
+agents); the phone talks to the server only via Moshi. Run `dispatch.sh` from
+the laptop (it can SSH to the box); the box-side half (commit + push) can also
+be triggered on the server via herdr (from the laptop) or Moshi (from the
+phone) — the git remote is the shared medium either way.
 
 ## The protocol (follow in order)
 
@@ -35,9 +44,10 @@ over git; the context moves as `HANDOFF.md`.
    - the concrete next step(s),
    - any paths, commands, or constraints the target needs.
    Commit it (part of the dispatch sync).
-2. **Sync files** (from the laptop — it orchestrates both ends):
-   - to-remote: `bash scripts/dispatch.sh --to-remote --repo /path/to/repo`
-   - to-local:  `bash scripts/dispatch.sh --to-local  --repo /path/to/repo`
+2. **Sync files** (from the laptop — it orchestrates both ends; the box side
+   can also be triggered on the server via herdr/Moshi):
+   - push (laptop → box): `bash scripts/dispatch.sh --push --repo /path/to/repo`
+   - pull (box → laptop): `bash scripts/dispatch.sh --pull --repo /path/to/repo`
    The script commits+pushes the source, then clones (if missing) or pulls on
    the target, so the workspace is in sync. It fails loudly on any missing
    piece — never run it with a dirty/unsynced workspace or no `HANDOFF.md`.
