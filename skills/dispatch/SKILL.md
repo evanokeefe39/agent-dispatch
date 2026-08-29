@@ -1,9 +1,9 @@
 ---
-name: handoff
+name: dispatch
 license: MIT
 version: 0.1.0
 description: >
-  Bidirectional session handoff between a local (laptop) agent and a remote
+  Bidirectional session dispatch (handoff) between a local (laptop) agent and a remote
   (Hetzner box, reachable via Herdr + Moshi) agent. Sessions are
   machine-local and cannot be migrated; handoff carries CONTEXT (a committed
   HANDOFF.md) and keeps files in sync via git (scripts/dispatch.sh). Use when
