@@ -21,6 +21,22 @@
         "moshi",
         "dispatch"
       ]
+    },
+    {
+      "name": "handoff",
+      "source": "./skills/handoff",
+      "description": "Bidirectional session handoff between a laptop agent and a remote (Hetzner box, via Herdr + Moshi) agent: carry context as a committed HANDOFF.md and sync files over git (scripts/dispatch.sh). Use to continue a laptop session on the phone (hand off to the box) or bring a box session back to a local agent.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "repository": "https://github.com/evanokeefe39/agent-dispatch",
+      "keywords": [
+        "handoff",
+        "dispatch",
+        "agent",
+        "herdr",
+        "moshi",
+        "git"
+      ]
     }
   ]
 }
