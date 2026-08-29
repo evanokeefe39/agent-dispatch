@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-dispatch"
+version = "0.1.0"
+description = "Skills marketplace for dispatching work to and deploying remote AI coding agents (deploy-agent, dispatch). Guidance-first skills; the invoking agent does the concrete implementation."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+# The skills are markdown + shell; the runtime needs no python deps.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+# tests/ is a first-class directory in git but must NOT ship in the installed
+# package (pi install / uv add). Exclude it from the wheel explicitly.
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["agent_dispatch*"]
+exclude = ["tests", "tests.*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

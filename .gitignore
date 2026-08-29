@@ -1,0 +1,21 @@
+# --- Python / packaging ---
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+# tests/ is tracked in git but excluded from the installed package (pyproject).
+
+# --- Factory / agent task artifacts (never published to the marketplace) ---
+tasks/
+
+# --- Secrets ---
+.secrets/
+*.pem
+.env
+
+# --- Terraform ---
+*.tfstate
+*.tfstate.*
