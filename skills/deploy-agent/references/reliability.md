@@ -43,8 +43,8 @@ Verify: `loginctl show-user <deploy-user> -rLinger=yes` and
 
 ## 2. tmux fallback
 
-If the box can't run herdr as a service (no systemd, restricted host), use
-**tmux** as the multiplexer instead: `tmux new -s <agent>`, run the agent
+If the server can't run herdr as a service (no systemd, restricted host),
+use **tmux** as the multiplexer instead: `tmux new -s <agent>`, run the agent
 inside it. Sessions survive SSH drops and reattach with `tmux attach -t
 <agent>`. Everything else in this skill (moshi-hook, verify, dispatch) is
 unchanged — the sessions are reachable the same way; only the multiplexer
@@ -63,12 +63,12 @@ Give the resume path explicitly:
   above, `ExecStart=<agent> ...`, `Restart=on-failure`) or the harness's own
   service mode. The unit must attach into the herdr session, not run
   free-floating.
-- **Reboot drill**: after wiring, actually reboot the box and confirm
+- **Reboot drill**: after wiring, actually reboot the server and confirm
   (a) herdr came up via the unit, (b) the agent session is restored, and
   (c) the agent process is running (restart it or let the supervisor do it).
   A deploy that hasn't passed this drill is not reliable.
 
-## 4. Provisioning posture (applies when we set up the box)
+## 4. Provisioning posture (applies when we set up the server)
 
 - **Firewall**: allow SSH 22/tcp + Mosh's UDP range (60000–61000); deny
   everything else inbound. E.g. with ufw:
@@ -76,7 +76,7 @@ Give the resume path explicitly:
 - **SSH hardening** in `sshd_config`: `PermitRootLogin no` and
   `PasswordAuthentication no` (key-based auth only).
 - **Deploy user**: the agent runs as a **non-root deploy user** in its own
-  home — never root. If the box is fresh, create it:
+  home — never root. If the server is fresh, create it:
   `adduser --disabled-password <deploy-user>` and install the SSH key in its
   `~/.ssh/authorized_keys`. (When provisioning via Terraform, the
   `~/repos/hetzner-ohmypi` cloud-init stack creates this user for you.)

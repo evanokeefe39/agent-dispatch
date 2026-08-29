@@ -18,7 +18,7 @@ Answer each from docs (not from memory):
    remote control.
 3. **Configuration.** Where does config live, and what does it contain? Which
    parts are transportable (settings, skills, rules, memories) vs which are
-   machine-local secrets that must be provisioned on the box (API keys,
+   machine-local secrets that must be provisioned on the server (API keys,
    auth.json, tokens)?
 4. **Interaction model.** How does the user talk to it — an interactive REPL,
    a long-running daemon, a TUI? This determines whether herdr (multiplexer)
@@ -26,7 +26,7 @@ Answer each from docs (not from memory):
    something else is needed.
 5. **First-run / setup.** What happens on first launch (wizard, credential
    prompt, model selection)? Can that be done non-interactively, or does it
-   need one interactive session on the box?
+   need one interactive session on the server?
 6. **Persistence.** Does it keep state across sessions (history, memories,
    DB)? Where, and is that state deployable?
 
@@ -38,7 +38,7 @@ A short validation note the plan references:
 hermes: runs as a CLI over SSH (no GUI); runtime = <x>; config at ~/.hermes
 (transportable: settings, skills; machine-local: auth). First-run is
 interactive (credential prompt). Remote-deployable: yes, after one manual
-auth on the box.
+auth on the server.
 ```
 
 ## Rules

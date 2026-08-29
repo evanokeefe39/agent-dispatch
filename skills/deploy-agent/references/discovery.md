@@ -7,17 +7,22 @@ tooling to maintain.
 
 ## Known harness homes (convention, not a hard contract)
 
-| Harness | Typical home(s) | Notes |
-|---|---|---|
-| Oh My Pi (omp) | `~/.omp` | config under `~/.omp/agent` |
-| Pi | `~/.pi` | agent under `~/.pi/agent` |
-| Claude Code | `~/.claude` | |
-| Codex | `~/.codex` | |
-| Hermes | `~/.hermes` | |
-| OpenClaw | `~/.openclaw` | verify against its docs |
+| Harness | Typical home(s) | Herdr/moshi fit | Notes |
+|---|---|---|---|
+| Oh My Pi (omp) | `~/.omp` | **99%** | config under `~/.omp/agent`; field-tested on this stack |
+| Pi | `~/.pi` | **99%** | agent under `~/.pi/agent` |
+| Claude Code | `~/.claude` | **99%** | |
+| Codex | `~/.codex` | **99%** | |
+| Hermes | `~/.hermes` | high — verify | session-only herdr state |
+| OpenClaw | `~/.openclaw` | not 99% | Gateway daemon + channels; no herdr/moshi integration |
 
 Check `home_env` overrides if known (e.g. `PI_CODING_AGENT_DIR`,
 `HERMES_HOME`).
+
+The **Herdr/moshi fit** column scores each agent against the stack criterion in
+`references/remote-compatibility.md`. A blank/unknown fit means "uncharacterized —
+verify per `research-methodology.md`". Only `omp` is field-tested against this
+stack; treat the 99% rows as "expected to work, confirm on first deploy".
 
 ## How to scan (no script)
 

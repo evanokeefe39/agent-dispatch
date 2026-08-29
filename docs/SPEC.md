@@ -6,17 +6,17 @@ of truth for reviews, issues, and implementation plans.
 
 ## 1. Personas
 
-**P1 — Solo Operator (primary).** Runs AI coding agents (OMP, Pi) on a laptop,
-wants them on an always-on VPS controlled from laptop and phone. Security-aware:
-refuses to expose a desktop. Cost- and complexity-conscious; does not want to
-reinvent tooling.
+**P1 — Solo Operator (primary).** Runs AI coding agents (OMP, Pi) on a dev
+laptop, wants them on an always-on VPS controlled from the dev laptop and
+mobile device. Security-aware: refuses to expose a desktop. Cost- and
+complexity-conscious; does not want to reinvent tooling.
 
 **P2 — Multi-Harness Power User.** Runs several harnesses (OMP, Pi, Claude
 Code, Hermes, OpenClaw) and expects the same workflow for whichever is chosen,
 driven by each harness's own docs.
 
-**P3 — Mobile-First Operator.** Reaches agents mostly from a phone via Moshi.
-Needs push notifications and Easy Pair QR, minimal desktop involvement.
+**P3 — Mobile-First Operator.** Reaches agents mostly from a mobile device via
+Moshi. Needs push notifications and Easy Pair QR, minimal desktop involvement.
 
 **P4 — DevOps-Leaning User.** Wants Infrastructure-as-Code (Terraform), CI/CD,
 reproducibility, clean teardown.
@@ -24,8 +24,8 @@ reproducibility, clean teardown.
 **P5 — Budget-Conscious User.** Wants the cheapest always-on option and explicit
 cost signals; considers local mode only when safe.
 
-**P6 — New Owner / Inheritor.** Picks up a pre-configured box or repo and needs
-to understand, reproduce, or change it without guessing.
+**P6 — New Owner / Inheritor.** Picks up a pre-configured server or repo and
+needs to understand, reproduce, or change it without guessing.
 
 ## 2. Epics
 
@@ -37,12 +37,13 @@ to understand, reproduce, or change it without guessing.
 - **E3 — Provisioning.** Stand up the remote host with the stack (herdr as a
   managed service, moshi-hook, agent runtime, non-root deploy user, firewall)
   via ad hoc playbook OR Terraform, per the user's preference. Approval-gated.
-- **E4 — Config & data restore.** Restore agent config + memories into the box
-  from the private agent-backup repos (secure deploy key). Approval-gated;
-  idempotent.
-- **E5 — Remote control & dispatch.** Agent reachable from laptop (SSH) and
-  phone (Moshi → Mosh → herdr); tasks dispatched via herdr-native (interactive)
-  or headless CLI (programmatic), without consuming the local session.
+- **E4 — Config & data restore.** Restore agent config + memories into the
+  server from the private agent-backup repos (secure deploy key).
+  Approval-gated; idempotent.
+- **E5 — Remote control & dispatch.** Agent reachable from the dev laptop
+  (SSH) and the mobile device (Moshi → Mosh → herdr); tasks dispatched via
+  herdr-native (interactive) or headless CLI (programmatic), without consuming
+  the local session.
 - **E6 — Reliability & fallback.** herdr runs as a managed service (systemd +
   linger) surviving reboot; tmux fallback; process-continuity handled
   explicitly; setup idempotent.
@@ -108,20 +109,21 @@ password auth disabled.
 
 ### E4 — Config & data restore
 
-**US-E4.1** As P1/P2, I want config + memories restored into the box.
+**US-E4.1** As P1/P2, I want config + memories restored into the server.
 **AC:** GIVEN a chosen agent with an agent-backup source, WHEN the skill
 restores, THEN config and memories land in the right home as the deploy user
 via a secure deploy key; (a) a restore that would overwrite existing config
 requires explicit approval before writing; (b) re-running an applied restore
 yields no data loss and a clean diff; (c) no secrets (auth.json, API keys) are
-transported — they are provisioned on the box.
+transported — they are provisioned on the server.
 
 ### E5 — Remote control & dispatch
 
-**US-E5.1** As P1/P3, I want to reach the agent from laptop and phone.
+**US-E5.1** As P1/P3, I want to reach the agent from the dev laptop and mobile
+device.
 **AC:** GIVEN a deployed agent, WHEN I connect, THEN it is reachable via SSH
-(laptop) and via Moshi → Mosh → herdr (phone), with moshi-hook pushing events
-and Easy Pair QR available.
+(dev laptop) and via Moshi → Mosh → herdr (mobile device), with moshi-hook
+pushing events and Easy Pair QR available.
 
 **US-E5.2** As P1, I want to dispatch without consuming my local session.
 **AC (observable):** GIVEN a local agent session, WHEN I dispatch a task to the
@@ -141,7 +143,7 @@ reachable via tmux, and the playbook states the fallback.
 
 **US-E6.2** As P1, I want to know a mid-task agent does not silently die on
 reboot.
-**AC (enumerable):** GIVEN the box reboots, WHEN herdr restarts, THEN the
+**AC (enumerable):** GIVEN the server reboots, WHEN herdr restarts, THEN the
 playbook contains a resume section naming the resume path (e.g. `omp -r` /
 supervisor), and a reboot drill confirms sessions reappear and a resumed agent
 can continue a mid-task job.

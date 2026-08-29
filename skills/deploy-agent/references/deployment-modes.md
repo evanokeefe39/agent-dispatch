@@ -1,10 +1,10 @@
 # Deployment modes — getting config and data onto the host
 
-Once the target and the harness are validated, provision the box (below),
+Once the target and the harness are validated, provision the server (below),
 then transport the agent's transportable config/data to it. Two transport
 modes; they can be mixed per config-vs-memory bucket.
 
-## Provisioning (how the box itself comes to exist)
+## Provisioning (how the server itself comes to exist)
 
 - **Terraform / IaC**: this mode points at the separate repo
   `~/repos/hetzner-ohmypi` — hcloud provisioning + a cloud-init stack
@@ -23,15 +23,15 @@ transport modes below.
 ## git mode — pull from a private backup repo
 
 The config lives in a private git repo (the `agent-backup` pattern: a
-`<name>-config` repo with config, a `<name>-data` repo with memories). The box
-clones/pulls it and applies it.
+`<name>-config` repo with config, a `<name>-data` repo with memories). The
+server clones/pulls it and applies it.
 
-- **Mechanics**: shallow clone on the box, then either run the repo's
+- **Mechanics**: shallow clone on the server, then either run the repo's
   `install.sh` if it ships one, or copy files into the target home; pin the
   commit so plan == apply.
-- **Pros**: cheap diffs, self-updating on the box, no laptop needed after
-  first boot, natural for config that several targets share.
-- **Cons**: needs a per-repo read-only deploy key on the box; config must be
+- **Pros**: cheap diffs, self-updating on the server, no dev laptop needed
+  after first boot, natural for config that several targets share.
+- **Cons**: needs a per-repo read-only deploy key on the server; config must be
   pushed first (deploy lags the dev machine until `agent-backup sync` runs).
 - **Access**: `scripts/deploy-key.sh` sets up a read-only ed25519 deploy key
   per repo (private key pushed 0600 over SSH; public key registered read-only
@@ -59,7 +59,7 @@ The config is copied from this machine over SSH.
 
 ## Resync rule
 
-git-mode source of truth is the repo. To bring the box up to date: run
+git-mode source of truth is the repo. To bring the server up to date: run
 `agent-backup sync` on the dev machine (pushes to the repos), then re-plan and
 re-apply — the new commit flows through the same pipeline.
 
