@@ -7,7 +7,7 @@ assignees: ""
 
 **Problem to solve**
 
-<!-- What can't you do today? Use case: remote agents on an always-on box, controlled from laptop/phone. -->
+<!-- What can't you do today? Use case: remote agents on an always-on server, controlled from the dev laptop / mobile device. -->
 
 **Proposed behavior**
 

@@ -22,7 +22,11 @@ def test_manifests_parse_and_match():
     docs = [_load(p) for p in MANIFESTS]
     names = [sorted(pl["name"] for pl in d["plugins"]) for d in docs]
     assert all(n == names[0] for n in names), f"manifest plugin lists differ: {names}"
-    assert names[0] == ["deploy-agent"], f"expected only deploy-agent, got {names[0]}"
+    # The marketplace ships exactly two skills: deploy-agent + dispatch
+    # (dispatch is deliberately standalone; decision 2026-08).
+    assert names[0] == ["deploy-agent", "dispatch"], (
+        f"expected [deploy-agent, dispatch], got {names[0]}"
+    )
     versions = [pl["version"] for d in docs for pl in d["plugins"]]
     assert set(versions) == {"0.1.0"}, versions
 

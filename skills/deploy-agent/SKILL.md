@@ -23,16 +23,20 @@ description: >
 A guidance-first playbook for getting AI coding agent(s) running on a remote
 host, controlled via **Herdr** (agent-aware terminal multiplexer) and **Moshi**
 (mobile push notifications + Easy Pair QR). The north-star is always the same:
-agent(s) you can reach from a laptop over SSH and from a phone over Mosh, with
-herdr multiplexing them and moshi-hook notifying you.
+agent(s) you can reach from the dev laptop over SSH and from the dev's mobile
+device over Mosh, with herdr multiplexing them and moshi-hook notifying you.
 
 ## Remote mode (recommended) vs local mode
 
 The north-star (agent reachable via herdr + moshi) is normally met in **remote
-mode**: the agent runs on a host (Hetzner, AWS, Azure, GCP, a spare box) and
-both the laptop (SSH/Mosh) and the phone (Moshi → Mosh) connect *out* to it.
-The local machine is never exposed, nothing is inbound to it, and the agent
-stays available even when the laptop is off.
+mode**: the agent runs on an **always-on** host (Hetzner, AWS, Azure, GCP, a
+spare server) and both the dev laptop (SSH/Mosh) and the dev's mobile device
+(Moshi → Mosh) connect *out* to it.
+The dev's local machine is never exposed, nothing is inbound to it, and the
+agent stays available even when the dev laptop is off. The default assumption
+is the host runs **24/7** so it is reachable whenever needed; waking a
+stopped/sleeping server is a power-user concern, not part of the standard
+deploy. Services and sizing guidance is in `references/services-sizing.md`.
 
 **Local mode** (target = this machine, wire herdr + moshi-hook here) is only a
 fallback for when the machine can be left on and reachable and you accept it
@@ -81,9 +85,11 @@ the mechanical/security bits call the scripts in `scripts/`.
    procedure.
 3. **Interview the user.** Follow `references/infra-interview.md`. Establish:
    desired agents and what they must do; **budget**; **existing cloud infra**
-   (Hetzner / AWS / Azure / GCP / spare box) or provision fresh; **networking**
-   and how they'll reach it (laptop SSH, phone Mosh, notifications); and their
-   **tooling preference** (Terraform/Infra-as-Code vs ad hoc shell scripts).
+   (Hetzner / AWS / Azure / GCP / spare server) or provision fresh;
+   **networking**
+   and how they'll reach it (dev laptop SSH, mobile-device Mosh,
+   notifications); and their **tooling preference** (Terraform/Infra-as-Code
+   vs ad hoc shell scripts).
    The answers decide the provisioning path and what additional info is needed.
 4. **Decide and detail the plan.** From the interview, determine what's
    required: provisioning approach (chosen by the user's preference, not the
@@ -99,8 +105,8 @@ the mechanical/security bits call the scripts in `scripts/`.
    `references/deployment-modes.md` for transport and
    `references/herdr-moshi-wiring.md` for the universal control layer.
 7. **Verify.** Run `scripts/verify-remote.sh` (binaries, config placement,
-   ownership, herdr/moshi reachable). Confirm the user can reach the agent from
-   a laptop (SSH) and a phone (Mosh + Moshi push).
+   ownership, herdr/moshi reachable). Confirm the user can reach the agent
+   from the dev laptop (SSH) and the dev's mobile device (Mosh + Moshi push).
 8. **Cache what you learned.** After a proven deploy, write the validated steps
    to `references/<agent>.md` so the next deploy of that harness is fast.
    Re-validate against docs before trusting the cache.
@@ -114,7 +120,7 @@ separate dispatch skill. The full playbook lives in
 - **Herdr-native** (both ends run herdr): `herdr --remote ssh://user@host`
   attaches a thin local client to the remote herdr server, then
   `herdr agent prompt <target>` / `herdr pane send-text` deliver the task
-  inside the remote session — visible on the phone via Mosh.
+  inside the remote session — visible on the dev's mobile device via Mosh.
 - **Headless CLI over SSH** (programmatic/one-shot): run the remote agent
   non-interactively, e.g. `ssh deploy@host 'cd ~/workspace/<repo> && omp
   --print "task…"'` or `omp --mode=rpc` for structured output; verify the
@@ -131,14 +137,14 @@ separate dispatch skill. The full playbook lives in
 - **Respect the user's tooling preference.** Don't impose Terraform on someone
   who wants scripts, or vice versa; offer the tradeoff and let them choose.
 - **Restore = agent-backup.** The deploy is built on the agent-backup pattern:
-  the config lives in a private backup repo, and restoring/re-syncing the box
-  is the same pipeline (see `references/deployment-modes.md`).
+  the config lives in a private backup repo, and restoring/re-syncing the
+  server is the same pipeline (see `references/deployment-modes.md`).
 - **Never write to a remote home without a plan + approval** for anything that
   overwrites or deletes. Fresh-host additive deploys are the safe exception.
 - **Never put secrets in committed files.** Deploy keys and API tokens are
-  injected via SSH (0600 on the box) or per-repo deploy keys —
+  injected via SSH (0600 on the server) or per-repo deploy keys —
   `scripts/deploy-key.sh`. `auth.json`-style secrets are not transported; the
-  user refreshes them on the box.
+  user refreshes them on the server.
 - **Run as a non-root deploy user** into its own home, never as root.
 - **No silent partial state.** Deploys snapshot before overwriting and verify
   after; a failed verify is surfaced, not papered over.
@@ -149,6 +155,8 @@ separate dispatch skill. The full playbook lives in
 |---|---|
 | Find what's installed on a machine | `references/discovery.md` |
 | Determine if a harness runs remotely | `references/research-methodology.md` |
+| Which agents fit the herdr + moshi stack | `references/remote-compatibility.md` |
+| Choose a service and server size for the workload | `references/services-sizing.md` |
 | What to ask the user (agents/budget/infra/networking/tooling) | `references/infra-interview.md` |
 | Transport config to the host | `references/deployment-modes.md` |
 | Wire herdr + moshi control | `references/herdr-moshi-wiring.md` |

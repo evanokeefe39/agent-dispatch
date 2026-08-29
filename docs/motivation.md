@@ -2,10 +2,10 @@
 
 ## The problem
 
-AI coding agents are most useful when they run continuously on a box that is
-always on — not on a laptop that sleeps, not in a tab that gets closed. You
+AI coding agents are most useful when they run continuously on a server that
+is always on — not on a laptop that sleeps, not in a tab that gets closed. You
 want agents working (and reachable) while you are away, whether you check in
-from a laptop at a desk or a phone on the couch.
+from a dev laptop at a desk or a mobile device on the couch.
 
 Building that today means reinventing the same pieces every time: provisioning
 a VPS, installing one or more harnesses, wiring remote access, controlling
@@ -23,7 +23,8 @@ invoking agent executes — published as a small marketplace:
    can run remotely, interviewing the user about agents / budget / infra /
    networking / tooling (Terraform vs scripts), then detailing and executing
    the deployment. The north star: agents on a remote host controlled via
-   **Herdr** (sessions) and **Moshi** (control from laptop/phone).
+   **Herdr** (sessions) and **Moshi** (control from dev laptop / mobile
+   device).
 2. **`dispatch`** sends a task to a remote agent from a local agent instance —
    into its herdr session or via its CLI over SSH — and reports the result.
 
