@@ -159,10 +159,11 @@ in).
 
 ### Deterministic (automated, must pass in CI — `.github/workflows/ci.yml`)
 - **Shell scripts** (`skills/*/scripts/*.sh`): `shellcheck` + `bash -n`.
-- **Terraform** (`hetzner-ohmypi/`): `terraform fmt -check` + `terraform
-  validate`.
 - **Manifests**: the three `marketplace.json` copies parse and carry identical
   plugin lists + a version matching `pyproject.toml` (CI equality check).
+- **Terraform** (`terraform fmt -check` + `terraform validate`) applies to the
+  separate `hetzner-ohmypi/` repo (see §5) and is checked in that repo's own CI,
+  not this marketplace's.
 - **SKILL.md frontmatter**: parses (name/license/version/description).
 - **Reference integrity**: every path in each SKILL.md `## References` table
   exists (link check).

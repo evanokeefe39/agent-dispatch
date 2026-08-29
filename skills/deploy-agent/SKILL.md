@@ -162,5 +162,5 @@ separate dispatch skill. The full playbook lives in
   (per-repo ed25519 deploy key; private key pushed 0600 over SSH; prints the
   public key for registration). Never stores key material in the repo.
 - `scripts/verify-remote.sh` — post-deploy health check over SSH (binaries,
-  herdr/moshi reachable; pass `--home <path>` to also verify config
-  placement via hashes + ownership).
+  herdr/moshi reachable; pass `--home <path>` to also assert config ownership
+  and print config file hashes for comparison).

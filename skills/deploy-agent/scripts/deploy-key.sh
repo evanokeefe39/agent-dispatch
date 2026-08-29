@@ -36,12 +36,13 @@ if [ ! -f "$PRIV" ]; then
   ssh-keygen -t ed25519 -f "$PRIV" -N "" -C "agent-deploy:$KEY_NAME" -q
 fi
 
-# Push the private key to the target, 0600, plus a scoped ssh config entry.
-# The config append only fires if no "Host $REPO_HOST" block mentioning this
-# key exists yet — re-runs never duplicate blocks.
+# Transfer the private key to the target (0600), then add a scoped ssh config
+# entry. The config append only fires if the exact Host block is absent —
+# re-runs never duplicate blocks.
 echo "[deploy-key] installing private key on $HOST"
+ssh "$HOST" "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat > ~/.ssh/$KEY_NAME.ed25519 && chmod 600 ~/.ssh/$KEY_NAME.ed25519" < "$PRIV"
 ssh "$HOST" "touch ~/.ssh/config; \\
-  grep -q \"Host \$REPO_HOST\" ~/.ssh/config || cat >> ~/.ssh/config <<EOF
+  grep -qE '^Host $REPO_HOST\$' ~/.ssh/config || cat >> ~/.ssh/config <<EOF
 Host $REPO_HOST
   HostName $REPO_HOST
   User git
